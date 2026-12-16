@@ -27,10 +27,12 @@ const defaultClientOrigins = [
   "http://127.0.0.1:5174",
   "http://localhost:4173",
   "http://127.0.0.1:4173",
+  "https://uni-ride-lovat.vercel.app",
 ].join(",");
-const allowedOrigins = (process.env.CLIENT_ORIGIN || defaultClientOrigins)
+const allowedOrigins = [...new Set(`${defaultClientOrigins},${process.env.CLIENT_ORIGIN || ""}`
   .split(",")
-  .map((origin) => origin.trim());
+  .map((origin) => origin.trim())
+  .filter(Boolean))];
 const transportTypes = new Set([
   "students",
   "drivers",
@@ -77,6 +79,17 @@ function isValidRecordType(type) {
   return transportTypes.has(type);
 }
 
+function normalizePakistaniPhone(phone) {
+  const compact = phone.trim().replace(/[\s()-]/g, "");
+  const mobile = /^03\d{9}$/.test(compact)
+    ? compact.slice(1)
+    : /^\+?923\d{9}$/.test(compact)
+      ? compact.replace(/^\+?92/, "")
+      : null;
+  if (!mobile) return null;
+  return `+92 ${mobile.slice(0, 3)} ${mobile.slice(3, 6)} ${mobile.slice(6)}`;
+}
+
 app.get(["/api", "/api/health"], (req, res) => {
   const connected = mongoose.connection.readyState === 1;
   res.status(connected ? 200 : 503).json({ status: connected ? "ok" : "database_unavailable" });
@@ -99,22 +112,37 @@ app.get("/api/auth/me", authenticate, (req, res) => res.json({ user: publicAccou
 app.post("/api/applications", async (req, res) => {
   const { email, password, profile } = req.body || {};
   const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
-  const studentId = typeof profile?.id === "string" ? profile.id.trim()
-    : typeof profile?.studentId === "string" ? profile.studentId.trim() : "";
-  const semester = Number(profile?.semester);
-  if (!emailPattern.test(normalizedEmail) || typeof password !== "string" || password.length < 8
-    || !profile || typeof profile !== "object" || Array.isArray(profile)
-    || typeof profile.name !== "string" || !profile.name.trim()
-    || !/^IOBM-\d{2}-\d{3}$/i.test(studentId)
-    || typeof profile.phone !== "string" || !/^\+92\s?3\d{2}[\s-]?\d{3}[\s-]?\d{4}$/.test(profile.phone.trim())
-    || typeof profile.department !== "string" || !profile.department.trim()
-    || !Number.isInteger(semester) || semester < 1 || semester > 12
-    || typeof profile.area !== "string" || !profile.area.trim()
-    || typeof profile.pickupPoint !== "string" || !profile.pickupPoint.trim()) {
-    return res.status(400).json({ error: "Enter valid IoBM student, contact, department, semester, and pickup details." });
+  const validProfile = profile && typeof profile === "object" && !Array.isArray(profile);
+  const studentId = validProfile && typeof profile.id === "string"
+    ? profile.id.trim().toUpperCase()
+    : validProfile && typeof profile.studentId === "string" ? profile.studentId.trim().toUpperCase() : "";
+  const phone = validProfile && typeof profile.phone === "string" ? normalizePakistaniPhone(profile.phone) : null;
+  const semester = validProfile ? Number(profile.semester) : NaN;
+  const fields = {};
+  if (!emailPattern.test(normalizedEmail)) fields.email = "Use your authorized @iobm.edu.pk email address.";
+  if (typeof password !== "string" || password.length < 8) fields.password = "Use at least 8 characters.";
+  if (!validProfile) {
+    fields.profile = "Provide your student registration details.";
+  } else {
+    if (typeof profile.name !== "string" || !profile.name.trim()) fields.name = "Enter your full name.";
+    if (!/^IOBM-\d{2}-\d{3}$/.test(studentId)) fields.studentId = "Use the format IOBM-24-118.";
+    if (!phone) fields.phone = "Enter a Pakistani mobile number, such as 0300 123 4567 or +92 300 123 4567.";
+    if (typeof profile.department !== "string" || !profile.department.trim()) fields.department = "Enter your department.";
+    if (!Number.isInteger(semester) || semester < 1 || semester > 12) fields.semester = "Choose a semester from 1 to 12.";
+    if (typeof profile.area !== "string" || !profile.area.trim()) fields.area = "Choose your residential area.";
+    if (typeof profile.pickupPoint !== "string" || !profile.pickupPoint.trim()) fields.pickupPoint = "Choose your pickup point.";
+    if (profile.scheduleId !== undefined && typeof profile.scheduleId !== "string") {
+      fields.scheduleId = "Choose a valid schedule or leave it blank to select later.";
+    }
+  }
+  if (Object.keys(fields).length) {
+    return res.status(400).json({ error: "Please correct the student application details.", fields });
   }
   if (await Account.exists({ email: normalizedEmail })) {
     return res.status(409).json({ error: "An account with this email already exists." });
+  }
+  if (await Account.exists({ role: "student", studentId })) {
+    return res.status(409).json({ error: "An account with this student ID already exists." });
   }
   const pending = await StudentApplication.exists({ email: normalizedEmail, status: "pending" });
   if (pending) return res.status(409).json({ error: "An application for this email is already pending review." });
@@ -128,7 +156,13 @@ app.post("/api/applications", async (req, res) => {
   studentProfile.id = studentId;
   studentProfile.name = profile.name.trim();
   studentProfile.email = normalizedEmail;
+  studentProfile.phone = phone;
   studentProfile.semester = semester;
+  if (typeof studentProfile.scheduleId !== "string" || !studentProfile.scheduleId.trim()) {
+    delete studentProfile.scheduleId;
+  } else {
+    studentProfile.scheduleId = studentProfile.scheduleId.trim();
+  }
   const application = await StudentApplication.create({
     email: normalizedEmail,
     passwordHash,

@@ -23,9 +23,9 @@ const roles = [
   { id: "admin", label: "Admin", description: "Transport office" },
 ];
 const demoAccounts = {
-  student: { email: "demo.ayesha@iobm.edu.pk", password: "RideDemo2026!" },
-  driver: { email: "demo.usman@iobm.edu.pk", password: "RideDemo2026!" },
-  admin: { email: "demo.admin@iobm.edu.pk", password: "RideDemo2026!" },
+  student: { email: "demo.ayesha@iobm.edu.pk" },
+  driver: { email: "demo.usman@iobm.edu.pk" },
+  admin: { email: import.meta.env.VITE_DEMO_ADMIN_EMAIL || "admin@iobm.edu.pk" },
 };
 
 function roleHome(role) {
@@ -118,7 +118,7 @@ export default function AuthPage({ initialMode = "login" }) {
     name: "",
     id: "",
     email: "",
-    phone: "+92 ",
+    phone: "",
     password: "",
     department: "",
     semester: "1",
@@ -219,7 +219,7 @@ export default function AuthPage({ initialMode = "login" }) {
                   </button>
                 ))}
               </div>
-              <p className="sim-auth-note"><UserRound size={14} />Demo access: {demoAccounts[role].email}<button type="button" className="sim-text-button" onClick={() => setCredentials(demoAccounts[role])}>Fill sample login</button></p>
+              <p className="sim-auth-note"><UserRound size={14} />Sample account: {demoAccounts[role].email}<button type="button" className="sim-text-button" onClick={() => setCredentials({ email: demoAccounts[role].email, password: "" })}>Fill sample email</button></p>
               <form className="sim-auth-form" onSubmit={submitLogin}>
                 <label className="sim-field"><span>{role === "student" ? "IoBM email address" : "Authorized email address"}</span><input type="email" autoComplete="username" value={credentials.email} onChange={(event) => setCredentials({ ...credentials, email: event.target.value })} placeholder="name@iobm.edu.pk" required /></label>
                 <label className="sim-field"><span>Password</span><span className="sim-password-field"><input type={showPassword ? "text" : "password"} autoComplete="current-password" value={credentials.password} onChange={(event) => setCredentials({ ...credentials, password: event.target.value })} required /><button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>

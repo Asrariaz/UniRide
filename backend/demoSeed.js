@@ -6,8 +6,6 @@ const Notification = require("./models/Notification");
 const Reservation = require("./models/Reservation");
 const TransportRecord = require("./models/TransportRecord");
 
-const DEMO_PASSWORD = "RideDemo2026!";
-
 const students = [
   {
     id: "IOBM-23-041",
@@ -303,28 +301,48 @@ const accountDefinitions = [
   })),
 ];
 
-async function seedDemoData() {
-  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
+async function provisionDemoAccounts() {
   const accountsByEmail = new Map();
+  const demoPassword = process.env.DEMO_ACCOUNT_PASSWORD;
+  let passwordHash;
+  let existingAdmin;
 
   for (const definition of accountDefinitions) {
-    const account = await Account.findOneAndUpdate(
-      { email: definition.email },
-      {
-        $setOnInsert: {
+    let account = await Account.findOne({ email: definition.email });
+    if (account && account.role !== definition.role) {
+      throw new Error(`Demo account ${definition.email} already exists with a different role.`);
+    }
+    if (!account && definition.role === "admin") {
+      existingAdmin = existingAdmin || await Account.findOne({ role: "admin" });
+      if (existingAdmin) account = existingAdmin;
+    }
+    if (!account) {
+      if (typeof demoPassword !== "string" || demoPassword.length < 8) {
+        throw new Error("Set DEMO_ACCOUNT_PASSWORD in the private environment to create missing demo accounts.");
+      }
+      if (!passwordHash) passwordHash = await bcrypt.hash(demoPassword, 12);
+      try {
+        account = await Account.create({
           ...definition,
           passwordHash,
           active: true,
-        },
-      },
-      { returnDocument: "after", upsert: true, setDefaultsOnInsert: true },
-    );
-    if (account.role !== definition.role) {
-      throw new Error(`Demo account ${definition.email} already exists with a different role.`);
+        });
+      } catch (error) {
+        if (error.code !== 11000) throw error;
+        account = await Account.findOne({ email: definition.email });
+        if (!account || account.role !== definition.role) {
+          throw new Error(`Could not safely provision demo account ${definition.email}.`);
+        }
+      }
     }
     accountsByEmail.set(definition.email, account);
   }
 
+  return accountsByEmail;
+}
+
+async function seedDemoData() {
+  const accountsByEmail = await provisionDemoAccounts();
   for (const record of transportRecords) {
     const recordId = record.data.id;
     await TransportRecord.findOneAndUpdate(
@@ -426,4 +444,4 @@ async function seedDemoData() {
   }
 }
 
-module.exports = { DEMO_PASSWORD, accountDefinitions, seedDemoData };
+module.exports = { accountDefinitions, provisionDemoAccounts, seedDemoData };
