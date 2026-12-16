@@ -1,0 +1,38 @@
+{
+  "name": "uniride",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon --watch backend --ext js,json backend/server.js",
+    "dev:all": "concurrently --kill-others-on-fail --names API,WEB \"npm run dev\" \"npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort\"",
+    "local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\start-local.ps1",
+    "seed:demo": "node backend/seed-demo.js",
+    "adbms:init": "node adbms-demo\\init-database.js",
+    "adbms:crud": "node adbms-demo\\crud-demo.js",
+    "adbms:reports": "node adbms-demo\\aggregation-reports.js",
+    "adbms:indexes": "node adbms-demo\\index-performance.js",
+    "adbms:validation": "node adbms-demo\\validation-demo.js",
+    "adbms:transaction": "node adbms-demo\\transaction-demo.js",
+    "adbms:inspect": "node adbms-demo\\database-inspection.js",
+    "test": "node --test backend/test/server.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.2",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "nodemon": "^3.1.14"
+  }
+}

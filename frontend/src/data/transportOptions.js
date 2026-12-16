@@ -1,0 +1,33 @@
+export const karachiAreas = [
+  "Gulshan-e-Iqbal",
+  "Gulistan-e-Jauhar",
+  "Johar",
+  "Malir",
+  "DHA",
+  "Saddar",
+  "North Nazimabad",
+  "Federal B Area",
+  "Korangi",
+  "Clifton",
+  "PECHS",
+  "Bahadurabad",
+  "Landhi",
+  "Shah Faisal Colony",
+];
+
+export const pickupPointsByArea = {
+  "Gulshan-e-Iqbal": ["NIPA Chowrangi", "Aladdin Park", "Maskan Gate", "University Road"],
+  "Gulistan-e-Jauhar": ["Kamran Chowrangi", "Jauhar Mor", "Rashid Minhas Road"],
+  Johar: ["Jauhar Chowrangi", "Perfume Chowk", "Munawar Chowrangi"],
+  Malir: ["Malir Halt", "Malir Cantt Gate", "Model Colony"],
+  DHA: ["Clock Tower", "Badar Commercial", "Khadda Market"],
+  Saddar: ["Empress Market", "Regal Chowk", "Zainab Market"],
+  "North Nazimabad": ["Hyderi Market", "Five Star Chowrangi", "Board Office"],
+  "Federal B Area": ["Ayesha Manzil", "Karimabad", "Ancholi"],
+  Korangi: ["Korangi Crossing", "Nasir Jump", "Korangi Creek"],
+  Clifton: ["Teen Talwar", "Boat Basin", "Dolmen Mall Clifton"],
+  PECHS: ["Tariq Road", "Nursery", "Shahrah-e-Quaideen"],
+  Bahadurabad: ["Bahadurabad Chowrangi", "Dhoraji", "Tipu Sultan Road"],
+  Landhi: ["Landhi 6", "Quaidabad", "Landhi Railway Station"],
+  "Shah Faisal Colony": ["Shah Faisal No. 1", "Green Town", "Drigh Road"],
+};
