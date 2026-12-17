@@ -1,3 +1,4 @@
+
 const bcrypt = require("bcryptjs");
 const Account = require("./models/Account");
 const Attendance = require("./models/Attendance");
@@ -161,7 +162,13 @@ const buses = [
         },
       },
     },
-    gps: { progress: 0.22, running: true, status: "On Route", speed: 0, stopIndex: 1 },
+    gps: {
+      progress: 0.22,
+      running: true,
+      status: "On Route",
+      speed: 0,
+      stopIndex: 1,
+    },
   },
   {
     id: "bus-jauhar",
@@ -183,7 +190,13 @@ const buses = [
         pending: {},
       },
     },
-    gps: { progress: 0.32, running: true, status: "Approaching Stop", speed: 0, stopIndex: 1 },
+    gps: {
+      progress: 0.32,
+      running: true,
+      status: "Approaching Stop",
+      speed: 0,
+      stopIndex: 1,
+    },
   },
 ];
 
@@ -232,7 +245,8 @@ const payments = [
     receiptName: "Hira-Siddiqui-receipt.pdf",
     status: "Rejected",
     submittedAt: "2026-11-25T13:05:00.000Z",
-    rejectionReason: "Please upload a clearer receipt showing the transaction reference.",
+    rejectionReason:
+      "Please upload a clearer receipt showing the transaction reference.",
   },
 ];
 
@@ -244,33 +258,149 @@ const attendance = [
 ];
 
 const journeys = [
-  { id: "journey-demo-ayesha-1", studentId: "IOBM-23-041", busId: "bus-gulshan", route: "Gulshan Express", date: "Dec 9, 2026", pickup: "NIPA Chowrangi", arrival: "8:42 AM", attendance: "Present", fare: 250 },
-  { id: "journey-demo-ayesha-2", studentId: "IOBM-23-041", busId: "bus-gulshan", route: "Gulshan Express", date: "Dec 7, 2026", pickup: "NIPA Chowrangi", arrival: "8:48 AM", attendance: "Present", fare: 250 },
-  { id: "journey-demo-hamza-1", studentId: "IOBM-24-118", busId: "bus-gulshan", route: "Gulshan Express", date: "Dec 9, 2026", pickup: "Maskan Gate", arrival: "8:45 AM", attendance: "Present", fare: 250 },
-  { id: "journey-demo-hira-1", studentId: "IOBM-22-076", busId: "bus-jauhar", route: "Jauhar Connector", date: "Dec 8, 2026", pickup: "Kamran Chowrangi", arrival: "8:51 AM", attendance: "Present", fare: 275 },
+  {
+    id: "journey-demo-ayesha-1",
+    studentId: "IOBM-23-041",
+    busId: "bus-gulshan",
+    route: "Gulshan Express",
+    date: "Dec 9, 2026",
+    pickup: "NIPA Chowrangi",
+    arrival: "8:42 AM",
+    attendance: "Present",
+    fare: 250,
+  },
+  {
+    id: "journey-demo-ayesha-2",
+    studentId: "IOBM-23-041",
+    busId: "bus-gulshan",
+    route: "Gulshan Express",
+    date: "Dec 7, 2026",
+    pickup: "NIPA Chowrangi",
+    arrival: "8:48 AM",
+    attendance: "Present",
+    fare: 250,
+  },
+  {
+    id: "journey-demo-hamza-1",
+    studentId: "IOBM-24-118",
+    busId: "bus-gulshan",
+    route: "Gulshan Express",
+    date: "Dec 9, 2026",
+    pickup: "Maskan Gate",
+    arrival: "8:45 AM",
+    attendance: "Present",
+    fare: 250,
+  },
+  {
+    id: "journey-demo-hira-1",
+    studentId: "IOBM-22-076",
+    busId: "bus-jauhar",
+    route: "Jauhar Connector",
+    date: "Dec 8, 2026",
+    pickup: "Kamran Chowrangi",
+    arrival: "8:51 AM",
+    attendance: "Present",
+    fare: 275,
+  },
 ];
 
 const notifications = [
-  { id: "notice-demo-seat", title: "Seat reservation confirmed", body: "Seat 8 is reserved for you on UR-G01 · Gulshan Express.", category: "Seat", roles: ["student"], studentId: "IOBM-23-041", read: false, createdAt: "2026-12-09T06:25:00.000Z" },
-  { id: "notice-demo-payment", title: "Semester payment approved", body: "Your Fall 2026 transport payment has been approved. Your transport access is active.", category: "Payment", roles: ["student", "admin"], studentId: "IOBM-23-041", read: false, createdAt: "2026-12-03T08:31:00.000Z" },
-  { id: "notice-demo-bus", title: "Morning shuttle update", body: "UR-G01 is scheduled to reach Maskan Gate at approximately 7:55 AM.", category: "Bus", roles: ["student", "driver", "admin"], read: false, createdAt: "2026-12-09T06:05:00.000Z" },
-  { id: "notice-demo-driver", title: "Passenger manifest updated", body: "Sana Malik has a pending seat request for UR-G01.", category: "Seat", roles: ["driver", "admin"], read: false, createdAt: "2026-12-09T06:12:00.000Z" },
-  { id: "notice-demo-admin", title: "Payment needs verification", body: "Hamza Raza submitted a Fall 2026 receipt for manual review.", category: "Payment", roles: ["admin"], read: false, createdAt: "2026-11-28T08:41:00.000Z" },
+  {
+    id: "notice-demo-seat",
+    title: "Seat reservation confirmed",
+    body: "Seat 8 is reserved for you on UR-G01 · Gulshan Express.",
+    category: "Seat",
+    roles: ["student"],
+    studentId: "IOBM-23-041",
+    read: false,
+    createdAt: "2026-12-09T06:25:00.000Z",
+  },
+  {
+    id: "notice-demo-payment",
+    title: "Semester payment approved",
+    body: "Your Fall 2026 transport payment has been approved. Your transport access is active.",
+    category: "Payment",
+    roles: ["student", "admin"],
+    studentId: "IOBM-23-041",
+    read: false,
+    createdAt: "2026-12-03T08:31:00.000Z",
+  },
+  {
+    id: "notice-demo-bus",
+    title: "Morning shuttle update",
+    body: "UR-G01 is scheduled to reach Maskan Gate at approximately 7:55 AM.",
+    category: "Bus",
+    roles: ["student", "driver", "admin"],
+    read: false,
+    createdAt: "2026-12-09T06:05:00.000Z",
+  },
+  {
+    id: "notice-demo-driver",
+    title: "Passenger manifest updated",
+    body: "Sana Malik has a pending seat request for UR-G01.",
+    category: "Seat",
+    roles: ["driver", "admin"],
+    read: false,
+    createdAt: "2026-12-09T06:12:00.000Z",
+  },
+  {
+    id: "notice-demo-admin",
+    title: "Payment needs verification",
+    body: "Hamza Raza submitted a Fall 2026 receipt for manual review.",
+    category: "Payment",
+    roles: ["admin"],
+    read: false,
+    createdAt: "2026-11-28T08:41:00.000Z",
+  },
 ];
 
 const demoMessages = [
-  { area: "Gulshan-e-Iqbal", senderEmail: "demo.usman@iobm.edu.pk", text: "Good morning! UR-G01 is leaving NIPA at 7:35 AM. Please be at your stop a few minutes early.", minutesAgo: 95 },
-  { area: "Gulshan-e-Iqbal", senderEmail: "demo.ayesha@iobm.edu.pk", text: "Thanks, Usman bhai. I’ll be at NIPA by 7:30.", minutesAgo: 88 },
-  { area: "Gulshan-e-Iqbal", senderEmail: "demo.hamza@iobm.edu.pk", text: "Is the pickup still at the Maskan Gate side today?", minutesAgo: 74 },
-  { area: "Gulshan-e-Iqbal", senderEmail: "demo.usman@iobm.edu.pk", text: "Yes, same stop. I’ll post an update here if traffic changes the ETA.", minutesAgo: 70 },
-  { area: "Gulistan-e-Jauhar", senderEmail: "demo.farhan@iobm.edu.pk", text: "UR-J02 is at Kamran Chowrangi. Next stop is Jauhar Mor.", minutesAgo: 52 },
-  { area: "Gulistan-e-Jauhar", senderEmail: "demo.hira@iobm.edu.pk", text: "I’m at the stop now, thank you!", minutesAgo: 46 },
+  {
+    area: "Gulshan-e-Iqbal",
+    senderEmail: "demo.usman@iobm.edu.pk",
+    text: "Good morning! UR-G01 is leaving NIPA at 7:35 AM. Please be at your stop a few minutes early.",
+    minutesAgo: 95,
+  },
+  {
+    area: "Gulshan-e-Iqbal",
+    senderEmail: "demo.ayesha@iobm.edu.pk",
+    text: "Thanks, Usman bhai. I’ll be at NIPA by 7:30.",
+    minutesAgo: 88,
+  },
+  {
+    area: "Gulshan-e-Iqbal",
+    senderEmail: "demo.hamza@iobm.edu.pk",
+    text: "Is the pickup still at the Maskan Gate side today?",
+    minutesAgo: 74,
+  },
+  {
+    area: "Gulshan-e-Iqbal",
+    senderEmail: "demo.usman@iobm.edu.pk",
+    text: "Yes, same stop. I’ll post an update here if traffic changes the ETA.",
+    minutesAgo: 70,
+  },
+  {
+    area: "Gulistan-e-Jauhar",
+    senderEmail: "demo.farhan@iobm.edu.pk",
+    text: "UR-J02 is at Kamran Chowrangi. Next stop is Jauhar Mor.",
+    minutesAgo: 52,
+  },
+  {
+    area: "Gulistan-e-Jauhar",
+    senderEmail: "demo.hira@iobm.edu.pk",
+    text: "I’m at the stop now, thank you!",
+    minutesAgo: 46,
+  },
 ];
 
 const notificationTime = new Date("2026-12-09T06:30:00.000Z");
 const demoServiceDate = "2026-12-10";
+
 const transportRecords = [
-  ...students.map((student) => ({ type: "students", data: { ...student, status: "Active" } })),
+  ...students.map((student) => ({
+    type: "students",
+    data: { ...student, status: "Active" },
+  })),
   ...drivers.map((driver) => ({ type: "drivers", data: driver })),
   ...buses.map((bus) => ({ type: "buses", data: bus })),
   ...routes.map((route) => ({ type: "routes", data: route })),
@@ -278,11 +408,21 @@ const transportRecords = [
   ...payments.map((payment) => ({ type: "payments", data: payment })),
   ...attendance.map((entry) => ({ type: "attendance", data: entry })),
   ...journeys.map((journey) => ({ type: "journeys", data: journey })),
-  ...notifications.map((notice) => ({ type: "notifications", data: { ...notice, createdAt: notice.createdAt || notificationTime.toISOString() } })),
+  ...notifications.map((notice) => ({
+    type: "notifications",
+    data: {
+      ...notice,
+      createdAt: notice.createdAt || notificationTime.toISOString(),
+    },
+  })),
 ];
 
 const accountDefinitions = [
-  { role: "admin", email: "demo.admin@iobm.edu.pk", name: "Sara Khan" },
+  {
+    role: "admin",
+    email: "demo.admin@iobm.edu.pk",
+    name: "Sara Khan",
+  },
   ...students.map((student) => ({
     role: "student",
     email: student.email,
@@ -300,8 +440,6 @@ const accountDefinitions = [
     profile: driver,
   })),
 ];
-
-
 
 async function provisionDemoAccounts() {
   const accountsByEmail = new Map();
@@ -416,75 +554,54 @@ async function provisionDemoAccounts() {
   return accountsByEmail;
 }
 
-
-      const passwordMatches =
-        typeof account.passwordHash === "string" &&
-        await bcrypt.compare(demoPassword, account.passwordHash);
-
-      if (!passwordMatches || !account.active) {
-        account.passwordHash = passwordHash;
-        account.active = true;
-        await account.save();
-      }
-
-      if (definition.role === "student") {
-        account.approvalStatus = "Approved";
-        await account.save();
-      }
-    else {
-      try {
-        account = await Account.create({
-          ...definition,
-          passwordHash,
-          active: true,
-          ...(definition.role === "student"
-            ? { approvalStatus: "Approved" }
-            : {}),
-        });
-      } catch (error) {
-        if (error.code !== 11000) throw error;
-
-        account = await Account.findOne({
-          email: definition.email,
-        }).select("+passwordHash");
-
-        if (!account || account.role !== definition.role) {
-          throw new Error(
-            `Could not safely provision demo account ${definition.email}.`
-          );
-        }
-      }
-    }
-
-    accountsByEmail.set(definition.email, account);
-  
-
-  console.log("Demo accounts provisioned successfully.");
-  return accountsByEmail; 
-  
 async function seedDemoData() {
   const accountsByEmail = await provisionDemoAccounts();
+
   for (const record of transportRecords) {
     const recordId = record.data.id;
+
     await TransportRecord.findOneAndUpdate(
       { type: record.type, recordId },
       { $setOnInsert: { data: record.data } },
-      { upsert: true, setDefaultsOnInsert: true },
+      { upsert: true, setDefaultsOnInsert: true }
     );
   }
 
   const accountsByStudentId = new Map(
-    students.map((student) => [student.id, accountsByEmail.get(student.email)]),
+    students.map((student) => [
+      student.id,
+      accountsByEmail.get(student.email),
+    ])
   );
+
   const demoAdmin = accountsByEmail.get("demo.admin@iobm.edu.pk");
+
   for (const bus of buses) {
     for (const [scheduleId, plan] of Object.entries(bus.seatPlans || {})) {
-      for (const [section, status] of [["pending", "Pending"], ["reserved", "Approved"], ["occupied", "Occupied"]]) {
-        for (const [seatNumber, owner] of Object.entries(plan[section] || {})) {
-          const student = students.find((entry) => entry.id === owner.studentId);
+      const sections = [
+        ["pending", "Pending"],
+        ["reserved", "Approved"],
+        ["occupied", "Occupied"],
+      ];
+
+      for (const [section, status] of sections) {
+        for (const [seatNumber, owner] of Object.entries(
+          plan[section] || {}
+        )) {
+          const student = students.find(
+            (entry) => entry.id === owner.studentId
+          );
+
           const account = accountsByStudentId.get(owner.studentId);
-          if (!student || !account) throw new Error(`No demo student is configured for seat owner ${owner.studentId}.`);
+
+          if (!student || !account) {
+            throw new Error(
+              `No demo student is configured for seat owner ${owner.studentId}.`
+            );
+          }
+
           const slotId = `${bus.id}:${scheduleId}:${seatNumber}`;
+
           const reservation = {
             slotId,
             busId: bus.id,
@@ -495,13 +612,21 @@ async function seedDemoData() {
             status,
             requestedBy: account.id,
             activeStudentScheduleKey: `${student.id}:${scheduleId}`,
-            ...(status === "Approved" || status === "Occupied" ? { reviewedBy: demoAdmin.id, reviewedAt: notificationTime } : {}),
-            ...(status === "Occupied" ? { occupiedAt: notificationTime } : {}),
+            ...(status === "Approved" || status === "Occupied"
+              ? {
+                  reviewedBy: demoAdmin.id,
+                  reviewedAt: notificationTime,
+                }
+              : {}),
+            ...(status === "Occupied"
+              ? { occupiedAt: notificationTime }
+              : {}),
           };
+
           await Reservation.findOneAndUpdate(
             { slotId },
             { $setOnInsert: reservation },
-            { upsert: true, setDefaultsOnInsert: true },
+            { upsert: true, setDefaultsOnInsert: true }
           );
         }
       }
@@ -509,12 +634,30 @@ async function seedDemoData() {
   }
 
   for (const entry of attendance) {
-    const student = students.find((candidate) => candidate.id === entry.studentId);
-    if (!student) throw new Error(`No demo student is configured for attendance ${entry.studentId}.`);
-    const driver = drivers.find((candidate) => candidate.busId === student.busId);
-    const markingAccount = driver && accountsByEmail.get(driver.email);
+    const student = students.find(
+      (candidate) => candidate.id === entry.studentId
+    );
+
+    if (!student) {
+      throw new Error(
+        `No demo student is configured for attendance ${entry.studentId}.`
+      );
+    }
+
+    const driver = drivers.find(
+      (candidate) => candidate.busId === student.busId
+    );
+
+    const markingAccount = driver
+      ? accountsByEmail.get(driver.email)
+      : null;
+
     await Attendance.findOneAndUpdate(
-      { studentId: student.id, scheduleId: student.scheduleId, serviceDate: demoServiceDate },
+      {
+        studentId: student.id,
+        scheduleId: student.scheduleId,
+        serviceDate: demoServiceDate,
+      },
       {
         $setOnInsert: {
           studentId: student.id,
@@ -526,7 +669,7 @@ async function seedDemoData() {
           markedBy: markingAccount?.id || demoAdmin.id,
         },
       },
-      { upsert: true, setDefaultsOnInsert: true },
+      { upsert: true, setDefaultsOnInsert: true }
     );
   }
 
@@ -541,20 +684,36 @@ async function seedDemoData() {
           category: notice.category,
           roles: notice.roles,
           studentId: notice.studentId || "",
-          busId: notice.id === "notice-demo-bus" || notice.id === "notice-demo-driver" ? "bus-gulshan" : "",
+          busId:
+            notice.id === "notice-demo-bus" ||
+            notice.id === "notice-demo-driver"
+              ? "bus-gulshan"
+              : "",
           readBy: [],
           createdAt: new Date(notice.createdAt),
         },
       },
-      { upsert: true, setDefaultsOnInsert: true },
+      { upsert: true, setDefaultsOnInsert: true }
     );
   }
 
   for (const entry of demoMessages) {
     const sender = accountsByEmail.get(entry.senderEmail);
-    if (!sender) throw new Error(`No demo account is configured for ${entry.senderEmail}.`);
-    const exists = await ChatMessage.exists({ area: entry.area, senderId: sender.id, text: entry.text });
+
+    if (!sender) {
+      throw new Error(
+        `No demo account is configured for ${entry.senderEmail}.`
+      );
+    }
+
+    const exists = await ChatMessage.exists({
+      area: entry.area,
+      senderId: sender.id,
+      text: entry.text,
+    });
+
     if (exists) continue;
+
     await ChatMessage.create({
       area: entry.area,
       senderId: sender.id,
@@ -563,6 +722,12 @@ async function seedDemoData() {
       createdAt: new Date(Date.now() - entry.minutesAgo * 60 * 1000),
     });
   }
+
+  console.log("UniRide demo dataset is ready.");
 }
 
-module.exports = { accountDefinitions, provisionDemoAccounts, seedDemoData };
+module.exports = {
+  accountDefinitions,
+  provisionDemoAccounts,
+  seedDemoData,
+};
