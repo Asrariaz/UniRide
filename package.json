@@ -9,6 +9,7 @@
     "dev:all": "concurrently --kill-others-on-fail --names API,WEB \"npm run dev\" \"npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort\"",
     "local": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts\\start-local.ps1",
     "seed:demo": "node backend/seed-demo.js",
+    "auth:verify-demo": "node backend/verify-demo-accounts.js",
     "adbms:init": "node adbms-demo\\init-database.js",
     "adbms:crud": "node adbms-demo\\crud-demo.js",
     "adbms:reports": "node adbms-demo\\aggregation-reports.js",

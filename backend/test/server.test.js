@@ -54,6 +54,13 @@ function stubLogin(t, { role, active = true, passwordMatches = true }) {
   return { account, compare };
 }
 
+function queryResult(account) {
+  return {
+    select: async () => account,
+    then: (resolve, reject) => Promise.resolve(account).then(resolve, reject),
+  };
+}
+
 before(async () => {
   server = app.listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
@@ -198,9 +205,9 @@ test("demo account provisioning preserves existing accounts and reuses an existi
   const existingByEmail = new Map(accountDefinitions
     .filter((definition) => definition.role !== "admin")
     .map((definition) => [definition.email, { id: `existing-${definition.role}`, role: definition.role, email: definition.email, active: true }]));
-  t.mock.method(Account, "findOne", async (query) => query.email
+  t.mock.method(Account, "findOne", (query) => queryResult(query.email
     ? existingByEmail.get(query.email) || null
-    : query.role === "admin" ? existingAdmin : null);
+    : query.role === "admin" ? existingAdmin : null));
   const create = t.mock.method(Account, "create", async () => {
     throw new Error("Existing demo accounts must not be rewritten.");
   });
@@ -224,7 +231,9 @@ test("demo account provisioning preserves existing accounts and reuses an existi
 test("demo account provisioning hashes a configured secret only for missing accounts", async (t) => {
   const existingAdmin = { id: "existing-admin-id", role: "admin", email: "existing.admin@iobm.edu.pk", active: true };
   const created = [];
-  t.mock.method(Account, "findOne", async (query) => query.role === "admin" ? existingAdmin : null);
+  t.mock.method(Account, "findOne", (query) => queryResult(query.email
+    ? null
+    : query.role === "admin" ? existingAdmin : null));
   t.mock.method(bcrypt, "hash", async (password, rounds) => {
     assert.equal(password, "test-only-demo-password");
     assert.equal(rounds, 12);
@@ -246,6 +255,94 @@ test("demo account provisioning hashes a configured secret only for missing acco
   assert.equal(created.every((account) => account.passwordHash === "bcrypt-test-hash" && account.active), true);
   assert.equal(created.some((account) => account.role === "admin"), false);
   assert.equal(accounts.get("demo.admin@iobm.edu.pk"), existingAdmin);
+});
+
+test("demo seeding repairs only the configured student and driver demo credentials", async (t) => {
+  const previousPassword = process.env.DEMO_ACCOUNT_PASSWORD;
+  const demoPassword = "test-only-demo-password";
+  const oldHash = await bcrypt.hash("old-test-password", 4);
+  const records = new Map(accountDefinitions.map((definition) => {
+    let saves = 0;
+    return [definition.email, {
+      ...definition,
+      id: `existing-${definition.role}-${definition.email}`,
+      passwordHash: oldHash,
+      active: false,
+      save: async function save() { saves += 1; this.saveCount = saves; },
+    }];
+  }));
+  t.mock.method(Account, "findOne", (query) => queryResult(query.email
+    ? records.get(query.email) || null
+    : [...records.values()].find((account) => account.role === query.role) || null));
+  const hash = t.mock.method(bcrypt, "hash", bcrypt.hash);
+  process.env.DEMO_ACCOUNT_PASSWORD = demoPassword;
+  t.after(() => {
+    if (previousPassword === undefined) delete process.env.DEMO_ACCOUNT_PASSWORD;
+    else process.env.DEMO_ACCOUNT_PASSWORD = previousPassword;
+  });
+
+  await provisionDemoAccounts();
+  const student = records.get("demo.ayesha@iobm.edu.pk");
+  const driver = records.get("demo.usman@iobm.edu.pk");
+  const admin = records.get("demo.admin@iobm.edu.pk");
+  assert.equal(await bcrypt.compare(demoPassword, student.passwordHash), true);
+  assert.equal(await bcrypt.compare(demoPassword, driver.passwordHash), true);
+  assert.equal(student.active, true);
+  assert.equal(driver.active, true);
+  assert.equal(student.saveCount, 1);
+  assert.equal(driver.saveCount, 1);
+  assert.equal(admin.passwordHash, oldHash);
+  assert.equal(admin.active, false);
+  assert.equal(admin.saveCount, undefined);
+  const demoUsers = accountDefinitions.filter((definition) => definition.role !== "admin");
+  assert.equal(hash.mock.callCount(), demoUsers.length);
+  for (const definition of demoUsers) {
+    const account = records.get(definition.email);
+    assert.equal(await bcrypt.compare(demoPassword, account.passwordHash), true);
+    assert.equal(account.active, true);
+  }
+});
+
+test("the three seeded demo emails authenticate only with their configured roles", async (t) => {
+  const previousPassword = process.env.DEMO_ACCOUNT_PASSWORD;
+  const password = "test-only-demo-password";
+  const accounts = new Map();
+  t.mock.method(Account, "findOne", (query) => queryResult(query.email
+    ? accounts.get(query.email) || null
+    : [...accounts.values()].find((account) => account.role === query.role) || null));
+  t.mock.method(Account, "create", async (definition) => {
+    const account = {
+      ...definition,
+      id: `seeded-${accounts.size}`,
+      createdAt: new Date("2026-01-01T00:00:00Z"),
+    };
+    accounts.set(account.email, account);
+    return account;
+  });
+  process.env.DEMO_ACCOUNT_PASSWORD = password;
+  t.after(() => {
+    if (previousPassword === undefined) delete process.env.DEMO_ACCOUNT_PASSWORD;
+    else process.env.DEMO_ACCOUNT_PASSWORD = previousPassword;
+  });
+
+  await provisionDemoAccounts();
+  const demoLogins = [
+    ["student", "demo.ayesha@iobm.edu.pk"],
+    ["driver", "demo.usman@iobm.edu.pk"],
+    ["admin", "demo.admin@iobm.edu.pk"],
+  ];
+  for (const [role, email] of demoLogins) {
+    const account = accounts.get(email);
+    assert.equal(account.role, role);
+    assert.equal(account.active, true);
+    const response = await request("/api/auth/login", {
+      method: "POST",
+      body: { role, email, password },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(response.body.user.role, role);
+    assert.equal(typeof response.body.token, "string");
+  }
 });
 
 test("account management requires authentication", async () => {

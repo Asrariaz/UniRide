@@ -301,26 +301,65 @@ const accountDefinitions = [
   })),
 ];
 
+
+
 async function provisionDemoAccounts() {
   const accountsByEmail = new Map();
   const demoPassword = process.env.DEMO_ACCOUNT_PASSWORD;
-  let passwordHash;
-  let existingAdmin;
+
+  if (typeof demoPassword !== "string" || demoPassword.length < 8) {
+    throw new Error(
+      "Set DEMO_ACCOUNT_PASSWORD in the private environment to create demo accounts."
+    );
+  }
+
+  const passwordHash = await bcrypt.hash(demoPassword, 12);
 
   for (const definition of accountDefinitions) {
-    let account = await Account.findOne({ email: definition.email });
+    let account = await Account.findOne({
+      email: definition.email,
+    }).select("+passwordHash");
+
     if (account && account.role !== definition.role) {
-      throw new Error(`Demo account ${definition.email} already exists with a different role.`);
+      throw new Error(
+        `Demo account ${definition.email} already exists with a different role.`
+      );
     }
-    if (!account && definition.role === "admin") {
-      existingAdmin = existingAdmin || await Account.findOne({ role: "admin" });
-      if (existingAdmin) account = existingAdmin;
-    }
-    if (!account) {
-      if (typeof demoPassword !== "string" || demoPassword.length < 8) {
-        throw new Error("Set DEMO_ACCOUNT_PASSWORD in the private environment to create missing demo accounts.");
+
+    if (account) {
+      const expectedId =
+        definition.role === "student"
+          ? definition.studentId
+          : definition.role === "driver"
+            ? definition.driverId
+            : null;
+
+      const actualId =
+        definition.role === "student"
+          ? account.studentId
+          : definition.role === "driver"
+            ? account.driverId
+            : null;
+
+      if (
+        account.name !== definition.name ||
+        (expectedId !== null && actualId !== expectedId)
+      ) {
+        throw new Error(
+          `Identity mismatch for demo account ${definition.email}. Manual review required.`
+        );
       }
-      if (!passwordHash) passwordHash = await bcrypt.hash(demoPassword, 12);
+
+      const passwordMatches =
+        typeof account.passwordHash === "string" &&
+        await bcrypt.compare(demoPassword, account.passwordHash);
+
+      if (!passwordMatches || !account.active) {
+        account.passwordHash = passwordHash;
+        account.active = true;
+        await account.save();
+      }
+    } else {
       try {
         account = await Account.create({
           ...definition,
@@ -329,15 +368,98 @@ async function provisionDemoAccounts() {
         });
       } catch (error) {
         if (error.code !== 11000) throw error;
-        account = await Account.findOne({ email: definition.email });
-        if (!account || account.role !== definition.role) {
-          throw new Error(`Could not safely provision demo account ${definition.email}.`);
+
+        account = await Account.findOne({
+          email: definition.email,
+        }).select("+passwordHash");
+
+        if (
+          !account ||
+          account.role !== definition.role ||
+          account.name !== definition.name
+        ) {
+          throw new Error(
+            `Could not safely provision demo account ${definition.email}.`
+          );
         }
+
+        const expectedId =
+          definition.role === "student"
+            ? definition.studentId
+            : definition.role === "driver"
+              ? definition.driverId
+              : null;
+
+        const actualId =
+          definition.role === "student"
+            ? account.studentId
+            : definition.role === "driver"
+              ? account.driverId
+              : null;
+
+        if (expectedId !== null && actualId !== expectedId) {
+          throw new Error(
+            `Identity mismatch for demo account ${definition.email}.`
+          );
+        }
+
+        account.passwordHash = passwordHash;
+        account.active = true;
+        await account.save();
       }
     }
+
     accountsByEmail.set(definition.email, account);
   }
 
+  console.log("Demo accounts provisioned successfully.");
+  return accountsByEmail;
+}
+
+
+      const passwordMatches =
+        typeof account.passwordHash === "string" &&
+        await bcrypt.compare(demoPassword, account.passwordHash);
+
+      if (!passwordMatches || !account.active) {
+        account.passwordHash = passwordHash;
+        account.active = true;
+        await account.save();
+      }
+
+      if (definition.role === "student") {
+        account.approvalStatus = "Approved";
+        await account.save();
+      }
+    } else {
+      try {
+        account = await Account.create({
+          ...definition,
+          passwordHash,
+          active: true,
+          ...(definition.role === "student"
+            ? { approvalStatus: "Approved" }
+            : {}),
+        });
+      } catch (error) {
+        if (error.code !== 11000) throw error;
+
+        account = await Account.findOne({
+          email: definition.email,
+        }).select("+passwordHash");
+
+        if (!account || account.role !== definition.role) {
+          throw new Error(
+            `Could not safely provision demo account ${definition.email}.`
+          );
+        }
+      }
+    }
+
+    accountsByEmail.set(definition.email, account);
+  }
+
+  console.log("Demo accounts provisioned successfully.");
   return accountsByEmail;
 }
 

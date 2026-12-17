@@ -29,7 +29,7 @@ The demo sign-in panel can fill the sample email (enter the account's password s
 | Driver | `demo.usman@iobm.edu.pk` |
 | Admin | `admin@iobm.edu.pk` (or configure `VITE_DEMO_ADMIN_EMAIL`) |
 
-Existing demo account passwords are never reset by seeding. To create missing fictional student or driver accounts, configure `DEMO_ACCOUNT_PASSWORD` privately in the backend environment; it is bcrypt-hashed before storage. If an administrator already exists, demo seeding reuses that administrator for sample record references rather than creating another admin account. Never use a real user's password as the demo account password.
+Demo seeding never changes an admin account. Without `DEMO_ACCOUNT_PASSWORD`, existing account passwords and active states are left unchanged, while missing demo accounts cannot be created. When the private variable is configured, the seeder bcrypt-hashes it for missing demo accounts and synchronizes only the seeded student/driver accounts after their role, name, and student/driver ID match the demo fixture. It will not rewrite unrelated accounts. An existing administrator is reused for sample record references rather than creating another admin account.
 
 Chat history and new messages use authenticated HTTP requests; there is no Socket.IO connection or live message push. Bus map markers use predefined sample locations and do not require GPS. On Render, set `DEMO_MODE=true` on the API service to seed the demo database at startup.
 
@@ -37,8 +37,9 @@ Chat history and new messages use authenticated HTTP requests; there is no Socke
 
 - API Web Service: repository root, build command `npm ci`, start command `npm start`.
 - Frontend Static Site: root directory `frontend`, build command `npm ci && npm run build`, publish directory `dist`.
-- API environment: `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`, and optionally `DEMO_MODE=true` plus private `DEMO_ACCOUNT_PASSWORD` to create missing sample accounts. Render provides `PORT`.
-- Frontend build environment: optional `VITE_API_URL`; the production build defaults to the UniRide Render API. Set `VITE_DEMO_ADMIN_EMAIL` if the intended demo administrator email differs from `admin@iobm.edu.pk`.
+- API environment: `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGIN`, `DEMO_MODE=true`, and private `DEMO_ACCOUNT_PASSWORD` on Render to provision/synchronize the demo student and driver credentials. Render provides `PORT`. The seeder runs during API startup when `DEMO_MODE=true`.
+- Frontend build environment: optional `VITE_API_URL`; the production build defaults to the UniRide Render API. Set `VITE_DEMO_ADMIN_EMAIL` to the admin email confirmed by `npm run auth:verify-demo` (default: `admin@iobm.edu.pk`).
+- From the Render service Shell, run `npm run seed:demo` to safely seed the configured production database, then `npm run auth:verify-demo`. The verifier reports only account existence, expected role, active state, and whether the configured demo password matches; it never prints password hashes or secret values. If an existing demo admin's password does not match, do not overwrite it; use that admin's already-established credentials or have its owner manage it through the normal account process.
 - Add a Static Site rewrite from `/*` to `/index.html` so direct React Router URLs resolve.
 
 Use MongoDB Atlas for the public API. The local Docker volume is not available to Render; migrate it to Atlas if you want to retain its records.
