@@ -431,7 +431,7 @@ async function provisionDemoAccounts() {
         account.approvalStatus = "Approved";
         await account.save();
       }
-    } else {
+    else {
       try {
         account = await Account.create({
           ...definition,
@@ -457,12 +457,11 @@ async function provisionDemoAccounts() {
     }
 
     accountsByEmail.set(definition.email, account);
-  }
+  
 
   console.log("Demo accounts provisioned successfully.");
-  return accountsByEmail;
-}
-
+  return accountsByEmail; 
+  
 async function seedDemoData() {
   const accountsByEmail = await provisionDemoAccounts();
   for (const record of transportRecords) {
